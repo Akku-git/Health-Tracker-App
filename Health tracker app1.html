@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthTrend - Personal Health Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 3px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        .transition-height { transition: height 0.5s ease-in-out; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Auth Container -->
+    <div id="authContainer" class="flex-grow flex items-center justify-center p-4">
+        <div class="glass flex flex-col items-center justify-center w-full max-w-md p-8 rounded-2xl shadow-xl border border-white bg-white">
+            <div class="mb-6 text-center">
+                <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-2 text-emerald-500">
+                     <i class="bi bi-heart-pulse-fill text-3xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold mt-2 text-gray-800">HealthTrend</h1>
+                <p class="text-sm text-gray-500">Track your journey to wellness</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="w-full space-y-4 fade-in">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2.5 text-gray-400"><i class="bi bi-person"></i></span>
+                        <input type="text" id="loginUser" required class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition" placeholder="Enter username">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2.5 text-gray-400"><i class="bi bi-lock"></i></span>
+                        <input type="password" id="loginPass" required class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition" placeholder="Enter password">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-lg transition duration-200 transform hover:scale-[1.02] shadow-md">
+                    Login
+                </button>
+                <p class="text-center text-sm text-gray-600 mt-4">
+                    Don't have an account? <a href="#" onclick="toggleAuth('signup')" class="text-emerald-600 hover:underline font-medium">Sign Up</a>
+                </p>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signupForm" class="w-full space-y-4 hidden fade-in">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2.5 text-gray-400"><i class="bi bi-person"></i></span>
+                        <input type="text" id="regUser" required class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition" placeholder="Choose a username">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2.5 text-gray-400"><i class="bi bi-envelope"></i></span>
+                        <input type="email" id="regEmail" required class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition" placeholder="Enter your email">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2.5 text-gray-400"><i class="bi bi-lock"></i></span>
+                        <input type="password" id="regPass" required class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition" placeholder="Create a password">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-lg transition duration-200 transform hover:scale-[1.02] shadow-md">
+                    Sign Up
+                </button>
+                <p class="text-center text-sm text-gray-600 mt-4">
+                    Already registered? <a href="#" onclick="toggleAuth('login')" class="text-emerald-600 hover:underline font-medium">Login</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="appContainer" class="flex flex-col h-full hidden">
+        
+        <!-- Header -->
+        <header class="bg-white shadow-sm z-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-2">
+                        <i class="bi bi-heart-pulse-fill text-2xl text-emerald-500"></i>
+                        <span class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-500 to-teal-600">HealthTrend</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                         <span class="text-sm text-gray-600 hidden sm:block">Hello, <span id="displayUsername" class="font-semibold text-gray-900">User</span></span>
+                         <button onclick="logout()" class="text-gray-400 hover:text-red-500 transition" title="Logout">
+                             <i class="bi bi-box-arrow-right text-xl"></i>
+                         </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex flex-1 overflow-hidden">
+            <!-- Sidebar Navigation (Desktop) -->
+            <aside class="hidden md:flex flex-col w-64 bg-white border-r border-gray-200">
+                <nav class="flex-1 p-4 space-y-2">
+                    <button onclick="navigate('dashboard')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 transition" id="nav-dashboard">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span class="font-medium">Dashboard</span>
+                    </button>
+                    <button onclick="navigate('bmi')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 transition" id="nav-bmi">
+                        <i class="bi bi-calculator"></i>
+                        <span class="font-medium">BMI Calculator</span>
+                    </button>
+                    <button onclick="navigate('water')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 transition" id="nav-water">
+                        <i class="bi bi-droplet-fill"></i>
+                        <span class="font-medium">Water Intake</span>
+                    </button>
+                    <button onclick="navigate('calories')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 transition" id="nav-calories">
+                        <i class="bi bi-fire"></i>
+                        <span class="font-medium">Calorie Tracker</span>
+                    </button>
+                    <button onclick="navigate('steps')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 transition" id="nav-steps">
+                        <i class="bi bi-footprint"></i>
+                        <span class="font-medium">Steps Tracker</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto bg-slate-50 p-4 sm:p-8 relative">
+                
+                <!-- Dashboard Section -->
+                <section id="view-dashboard" class="view-section space-y-6 fade-in">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">Today's Overview</h2>
+                            <p class="text-sm text-gray-500">Here's how you are doing today</p>
+                        </div>
+                        <span id="currentDateDisplay" class="mt-2 sm:mt-0 text-xs font-semibold text-gray-500 bg-white px-3 py-1.5 rounded-lg border border-gray-200 uppercase tracking-widest"></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                         <!-- BMI Summary -->
+                         <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center hover:shadow-md transition">
+                            <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center mb-3 text-xl">
+                                <i class="bi bi-person-bounding-box"></i>
+                            </div>
+                            <h3 class="text-sm font-medium text-gray-400 uppercase tracking-wide">BMI Status</h3>
+                            <p id="dashBMI" class="text-xl font-bold text-gray-900 mt-2">--</p>
+                            <span id="dashBMICat" class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 mt-2">Need Data</span>
+                         </div>
+
+                         <!-- Water Summary -->
+                         <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center hover:shadow-md transition cursor-pointer" onclick="navigate('water')">
+                            <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-3 text-xl">
+                                <i class="bi bi-droplet-fill"></i>
+                            </div>
+                            <h3 class="text-sm font-medium text-gray-400 uppercase tracking-wide">Water Consumed</h3>
+                            <div class="flex items-baseline mt-2">
+                                <p id="dashWater" class="text-2xl font-bold text-gray-900">0</p>
+                                <span class="text-xs text-gray-400 ml-1">glasses</span>
+                            </div>
+                         </div>
+
+                         <!-- Calories Summary -->
+                         <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center hover:shadow-md transition cursor-pointer" onclick="navigate('calories')">
+                            <div class="w-12 h-12 bg-orange-50 text-orange-600 rounded-full flex items-center justify-center mb-3 text-xl">
+                                <i class="bi bi-fire"></i>
+                            </div>
+                            <h3 class="text-sm font-medium text-gray-400 uppercase tracking-wide">Calories</h3>
+                            <div class="flex items-baseline mt-2">
+                                <p id="dashCals" class="text-2xl font-bold text-gray-900">0</p>
+                                <span class="text-xs text-gray-400 ml-1">kcal</span>
+                            </div>
+                         </div>
+
+                         <!-- Steps Summary -->
+                         <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center hover:shadow-md transition cursor-pointer" onclick="navigate('steps')">
+                            <div class="w-12 h-12 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mb-3 text-xl">
+                                <i class="bi bi-footprint"></i>
+                            </div>
+                            <h3 class="text-sm font-medium text-gray-400 uppercase tracking-wide">Steps</h3>
+                            <div class="flex items-baseline mt-2">
+                                <p id="dashSteps" class="text-2xl font-bold text-gray-900">0</p>
+                                <span class="text-xs text-gray-400 ml-1">steps</span>
+                            </div>
+                         </div>
+                    </div>
+                    
+                    <div class="mt-8 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl p-6 text-white shadow-lg flex items-start space-x-4">
+                        <i class="bi bi-lightbulb-fill text-2xl text-yellow-300"></i>
+                        <div>
+                            <h3 class="font-bold text-lg">Did you know?</h3>
+                            <p class="text-emerald-50 text-sm mt-1 opacity-90">Walking 10,000 steps a day burns approximately 300-400 calories depending on your speed and weight. Keep moving!</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- BMI Section -->
+                <section id="view-bmi" class="view-section hidden fade-in max-w-2xl mx-auto">
+                    <div class="bg-white rounded-2xl shadow-sm p-6 sm:p-8">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="bg-purple-100 p-2 rounded-lg text-purple-600">
+                                <i class="bi bi-calculator text-2xl"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800">BMI Calculator</h2>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Height (cm)</label>
+                                <input type="number" id="bmiHeight" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="e.g. 175">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Weight (kg)</label>
+                                <input type="number" id="bmiWeight" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="e.g. 70">
+                            </div>
+                        </div>
+                        <button onclick="calculateBMI()" class="w-full mt-6 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-lg shadow-md transition transform hover:scale-[1.01]">
+                            Calculate BMI
+                        </button>
+
+                        <!-- Result -->
+                        <div id="bmiResult" class="hidden mt-8 text-center p-6 bg-gray-50 rounded-xl border-2 border-gray-100">
+                            <p class="text-gray-500 text-xs uppercase tracking-widest font-bold">Your BMI Score</p>
+                            <h3 id="bmiValue" class="text-5xl font-black text-gray-800 my-2">--</h3>
+                            <span id="bmiCategory" class="inline-block px-4 py-1.5 bg-green-100 text-green-700 rounded-full font-bold text-sm tracking-wide shadow-sm">Normal Weight</span>
+                            <div class="mt-6 flex justify-between text-xs text-gray-400 px-4">
+                                <span>18.5 (Under)</span>
+                                <span>25 (Normal)</span>
+                                <span>30 (Over)</span>
+                            </div>
+                            <div class="w-full bg-gray-200 h-2 rounded-full mt-1 overflow-hidden">
+                                <div class="bg-gradient-to-r from-blue-400 via-green-400 via-yellow-400 to-red-500 h-2 w-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Water Section -->
+                <section id="view-water" class="view-section hidden fade-in max-w-2xl mx-auto">
+                    <div class="bg-white rounded-2xl shadow-sm p-6 sm:p-8 text-center">
+                        <div class="flex items-center justify-center space-x-3 mb-6">
+                            <i class="bi bi-droplet-fill text-3xl text-blue-500"></i>
+                            <h2 class="text-2xl font-bold text-gray-800">Water Tracker</h2>
+                        </div>
+                        
+                        <div class="py-10 relative">
+                             <!-- Visual Circle -->
+                             <div class="w-56 h-56 mx-auto rounded-full border-8 border-gray-100 flex items-center justify-center relative overflow-hidden bg-white shadow-inner">
+                                 <div id="waterWave" class="absolute bottom-0 left-0 right-0 bg-blue-400 opacity-60 transition-height" style="height: 0%"></div>
+                                 <div class="relative z-10 flex flex-col items-center">
+                                     <span id="waterValue" class="text-6xl font-black text-gray-800 mix-blend-multiply">0</span>
+                                     <span class="text-sm font-semibold text-gray-500 mix-blend-multiply uppercase tracking-wider">Glasses</span>
+                                 </div>
+                             </div>
+                        </div>
+
+                        <div class="flex justify-center items-center gap-8">
+                            <button onclick="updateWater(-1)" class="w-12 h-12 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-red-100 hover:text-red-500 transition">
+                                <i class="bi bi-dash-lg text-xl"></i>
+                            </button>
+                            
+                            <div class="text-center">
+                                <p class="text-xs text-gray-400 uppercase font-semibold">Daily Goal</p>
+                                <p class="text-lg font-bold text-blue-600">8 Glasses</p>
+                            </div>
+
+                            <button onclick="updateWater(1)" class="w-16 h-16 flex items-center justify-center rounded-full bg-blue-500 text-white hover:bg-blue-600 transition shadow-lg shadow-blue-200 transform hover:scale-105 active:scale-95">
+                                <i class="bi bi-plus-lg text-3xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Calorie Section -->
+                <section id="view-calories" class="view-section hidden fade-in max-w-5xl mx-auto">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Left: Add Form -->
+                        <div class="lg:col-span-1 bg-white rounded-2xl shadow-sm p-6 h-fit sticky top-4">
+                            <h3 class="text-lg font-bold text-gray-800 mb-6 flex items-center"><i class="bi bi-fire text-orange-500 mr-2"></i> Log Food</h3>
+                            <form id="calorieForm" onsubmit="addCalorie(event)" class="space-y-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Food Item</label>
+                                    <input type="text" id="foodName" required class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none transition" placeholder="e.g. Banana">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Calories (kcal)</label>
+                                    <input type="number" id="foodCal" required min="0" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none transition" placeholder="e.g. 105">
+                                </div>
+                                <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-lg text-sm shadow-md transition transform hover:scale-[1.02]">
+                                    Add Entry
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Right: List -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm p-6 flex flex-col h-full min-h-[500px]">
+                            <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-100">
+                                <h3 class="text-lg font-bold text-gray-800">Today's Intake</h3>
+                                <div class="text-right">
+                                    <span class="text-xs text-gray-400 uppercase font-bold block">Total Calories</span>
+                                    <span id="calTotalDisplay" class="text-2xl font-black text-emerald-600">0 kcal</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex-1 overflow-y-auto pr-2">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="text-xs font-bold text-gray-400 uppercase">
+                                        <tr>
+                                            <th class="py-2">Item</th>
+                                            <th class="py-2 text-right">Kcal</th>
+                                            <th class="py-2 text-right w-10"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="calorieList" class="divide-y divide-gray-100 text-sm">
+                                        <!-- Items will appear here -->
+                                        <tr>
+                                            <td colspan="3" class="text-center py-12">
+                                                <div class="flex flex-col items-center justify-center text-gray-300">
+                                                    <i class="bi bi-basket text-4xl mb-2"></i>
+                                                    <p>No food logged today.</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Steps Section -->
+                <section id="view-steps" class="view-section hidden fade-in max-w-2xl mx-auto">
+                    <div class="bg-white rounded-2xl shadow-sm p-8 text-center relative overflow-hidden">
+                        <!-- Decorative bg -->
+                        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-teal-400 to-emerald-500"></div>
+
+                        <div class="flex items-center justify-center space-x-2 mb-8 mt-4">
+                            <div class="bg-teal-50 p-3 rounded-full text-teal-600">
+                                <i class="bi bi-footprint text-3xl"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800">Step Tracker</h2>
+                        </div>
+                        
+                        <div class="mb-10">
+                            <span class="text-7xl font-black text-gray-800 tracking-tighter" id="stepsValue">0</span>
+                            <p class="text-teal-600 font-medium uppercase tracking-widest text-sm mt-2">Steps Today</p>
+                        </div>
+
+                        <div class="bg-gray-50 p-8 rounded-2xl border border-gray-100 max-w-md mx-auto">
+                            <label class="block text-sm font-bold text-gray-700 mb-3 text-left">Update Step Count</label>
+                            <div class="flex gap-3">
+                                <input type="number" id="stepInput" class="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none bg-white shadow-sm" placeholder="Total steps today">
+                                <button onclick="updateSteps()" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-xl font-bold transition shadow-md hover:shadow-lg">
+                                    Save
+                                </button>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-4 text-left">Check your pedometer or phone and enter the total number of steps walked today.</p>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+
+        <!-- Mobile Bottom Nav -->
+        <nav class="md:hidden bg-white border-t border-gray-200 flex justify-around pb-safe pt-2 z-30 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+            <button onclick="navigate('dashboard')" class="flex flex-col items-center p-2 text-gray-400 hover:text-emerald-500 active-mobile-nav w-1/5" id="mob-dashboard">
+                <i class="bi bi-grid-1x2-fill text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Home</span>
+            </button>
+            <button onclick="navigate('bmi')" class="flex flex-col items-center p-2 text-gray-400 hover:text-emerald-500 w-1/5" id="mob-bmi">
+                <i class="bi bi-calculator text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">BMI</span>
+            </button>
+            <button onclick="navigate('water')" class="flex flex-col items-center p-2 text-gray-400 hover:text-emerald-500 w-1/5" id="mob-water">
+                <i class="bi bi-droplet-fill text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Water</span>
+            </button>
+            <button onclick="navigate('calories')" class="flex flex-col items-center p-2 text-gray-400 hover:text-emerald-500 w-1/5" id="mob-calories">
+                <i class="bi bi-fire text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Eat</span>
+            </button>
+            <button onclick="navigate('steps')" class="flex flex-col items-center p-2 text-gray-400 hover:text-emerald-500 w-1/5" id="mob-steps">
+                <i class="bi bi-footprint text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Walk</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed top-4 right-4 bg-gray-900 text-white px-6 py-4 rounded-xl shadow-2xl transform translate-y-[-150%] transition duration-300 z-50 flex items-center gap-3">
+        <div id="toastIcon"></div>
+        <span id="toastMsg" class="font-medium">Action successful</span>
+    </div>
+
+    <script>
+        // --- State Management ---
+        const USERS_KEY = 'healthapp_users';
+        const INFO_KEY = 'healthapp_data'; // Stores User Data -> { username: { dateString: { water, steps, calories:[], bmi:{} } } }
+        let currentUser = null;
+        
+        function getTodayDate() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        // --- Auth Functions ---
+        function initApp() {
+            const storedUser = sessionStorage.getItem('currentUser');
+            if(storedUser) {
+                currentUser = storedUser;
+                showApp();
+            } else {
+                showAuth();
+            }
+        }
+
+        function toggleAuth(view) {
+            document.getElementById('loginForm').classList.toggle('hidden', view === 'signup');
+            document.getElementById('signupForm').classList.toggle('hidden', view === 'login');
+        }
+
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const u = document.getElementById('regUser').value.trim();
+            const em = document.getElementById('regEmail').value.trim();
+            const p = document.getElementById('regPass').value;
+
+            if(!u || !em || !p) return;
+
+            let users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+            if(users.some(user => user.username === u)) {
+                showToast('Username already exists!', true);
+                return;
+            }
+            
+            users.push({ username: u, email: em, password: p });
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+            
+            showToast('Account created! Please login.');
+            toggleAuth('login');
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const u = document.getElementById('loginUser').value.trim();
+            const p = document.getElementById('loginPass').value;
+
+            let users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+            const user = users.find(user => user.username === u && user.password === p);
+
+            if(user) {
+                currentUser = u;
+                sessionStorage.setItem('currentUser', u);
+                showApp();
+                showToast(`Welcome back, ${u}!`);
+            } else {
+                showToast('Invalid credentials!', true);
+            }
+        });
+
+        function logout() {
+            sessionStorage.removeItem('currentUser');
+            currentUser = null;
+            showAuth();
+        }
+
+        function showAuth() {
+            document.getElementById('authContainer').classList.remove('hidden');
+            document.getElementById('appContainer').classList.add('hidden');
+            document.getElementById('loginForm').reset();
+            document.getElementById('signupForm').reset();
+            toggleAuth('login');
+        }
+
+        function showApp() {
+            document.getElementById('authContainer').classList.add('hidden');
+            document.getElementById('appContainer').classList.remove('hidden');
+            document.getElementById('displayUsername').innerText = currentUser;
+            
+            // Format Friendly Date
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDateDisplay').innerText = new Date().toLocaleDateString('en-US', options);
+            
+            loadTodayData();
+            navigate('dashboard');
+        }
+
+        // --- Navigation ---
+        function navigate(viewId) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            // Show target
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+
+            // Update Active State Desktop
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-50', 'text-emerald-600');
+                btn.classList.add('text-gray-600');
+            });
+            const activeBtn = document.getElementById(`nav-${viewId}`);
+            if(activeBtn) {
+                activeBtn.classList.remove('text-gray-600');
+                activeBtn.classList.add('bg-emerald-50', 'text-emerald-600');
+            }
+
+            // Update Active State Mobile
+            document.querySelectorAll('nav.md\\:hidden button').forEach(b => {
+                b.classList.remove('text-emerald-500'); 
+                b.classList.add('text-gray-400');
+            });
+            const mobBtn = document.getElementById('mob-' + viewId);
+            if(mobBtn) {
+                mobBtn.classList.remove('text-gray-400');
+                mobBtn.classList.add('text-emerald-500');
+            }
+            
+            if(viewId === 'dashboard') loadTodayData();
+        }
+
+        // --- Data Handling ---
+        function getUserData() {
+            const allData = JSON.parse(localStorage.getItem(INFO_KEY) || '{}');
+            if(!allData[currentUser]) allData[currentUser] = {};
+            return allData;
+        }
+
+        function saveUserData(allData) {
+            localStorage.setItem(INFO_KEY, JSON.stringify(allData));
+        }
+
+        function getTodayEntry() {
+            const allData = getUserData();
+            const today = getTodayDate();
+            if(!allData[currentUser][today]) {
+                allData[currentUser][today] = {
+                    water: 0,
+                    steps: 0,
+                    calories: [],
+                    bmi: null
+                };
+                saveUserData(allData);
+            }
+            return allData[currentUser][today];
+        }
+
+        function updateTodayEntry(key, value) {
+            const allData = getUserData();
+            const today = getTodayDate();
+            if(!allData[currentUser][today]) allData[currentUser][today] = {};
+            
+            allData[currentUser][today][key] = value;
+            saveUserData(allData);
+            loadTodayData();
+        }
+
+        function loadTodayData() {
+            if(!currentUser) return;
+            const data = getTodayEntry();
+
+            // Dashboard
+            document.getElementById('dashWater').innerText = data.water || 0;
+            document.getElementById('dashSteps').innerText = data.steps || 0;
+            const totCals = (data.calories || []).reduce((acc, curr) => acc + curr.cal, 0);
+            document.getElementById('dashCals').innerText = totCals;
+            
+            if(data.bmi && data.bmi.value) {
+                document.getElementById('dashBMI').innerText = data.bmi.value;
+                document.getElementById('dashBMICat').innerText = data.bmi.category;
+                
+                // BMI Page
+                document.getElementById('bmiResult').classList.remove('hidden');
+                document.getElementById('bmiValue').innerText = data.bmi.value;
+                const catEl = document.getElementById('bmiCategory');
+                catEl.innerText = data.bmi.category;
+                
+                // Color coding
+                if(data.bmi.category === 'Underweight') catEl.className = "inline-block px-4 py-1.5 bg-yellow-100 text-yellow-700 rounded-full font-bold text-sm shadow-sm";
+                else if(data.bmi.category.includes('Normal')) catEl.className = "inline-block px-4 py-1.5 bg-green-100 text-green-700 rounded-full font-bold text-sm shadow-sm";
+                else if(data.bmi.category === 'Overweight') catEl.className = "inline-block px-4 py-1.5 bg-orange-100 text-orange-700 rounded-full font-bold text-sm shadow-sm";
+                else catEl.className = "inline-block px-4 py-1.5 bg-red-100 text-red-700 rounded-full font-bold text-sm shadow-sm";
+
+            } else {
+                document.getElementById('dashBMI').innerText = "--";
+                document.getElementById('dashBMICat').innerText = "No Data";
+                document.getElementById('bmiResult').classList.add('hidden');
+            }
+
+            // Water View
+            document.getElementById('waterValue').innerText = data.water || 0;
+            const waveHeight = Math.min(((data.water || 0) / 8) * 100, 100);
+            document.getElementById('waterWave').style.height = waveHeight + '%';
+
+            // Steps View
+            document.getElementById('stepsValue').innerText = data.steps || 0;
+
+            // Calories View
+            renderCalorieList(data.calories || []);
+        }
+
+        // --- Features ---
+
+        // BMI
+        function calculateBMI() {
+            const h = parseFloat(document.getElementById('bmiHeight').value);
+            const w = parseFloat(document.getElementById('bmiWeight').value);
+
+            if(!h || !w) {
+                showToast('Please enter height and weight', true);
+                return;
+            }
+
+            const bmi = (w / ((h/100) * (h/100))).toFixed(1);
+            let cat = '';
+            if(bmi < 18.5) cat = 'Underweight';
+            else if(bmi < 24.9) cat = 'Normal Weight';
+            else if(bmi < 29.9) cat = 'Overweight';
+            else cat = 'Obese';
+
+            updateTodayEntry('bmi', { value: bmi, category: cat });
+            showToast('BMI Calculated!');
+        }
+
+        // Water
+        function updateWater(change) {
+            const data = getTodayEntry();
+            let current = data.water || 0;
+            current += change;
+            if(current < 0) current = 0;
+            updateTodayEntry('water', current);
+        }
+
+        // Steps
+        function updateSteps() {
+            const val = parseInt(document.getElementById('stepInput').value);
+            if(isNaN(val) || val < 0) {
+                showToast('Invalid step count', true);
+                return;
+            }
+            updateTodayEntry('steps', val);
+            document.getElementById('stepInput').value = '';
+            showToast('Steps updated!');
+        }
+
+        // Calories
+        function addCalorie(e) {
+            e.preventDefault();
+            const name = document.getElementById('foodName').value;
+            const cal = parseInt(document.getElementById('foodCal').value);
+
+            const data = getTodayEntry();
+            const list = data.calories || [];
+            list.unshift({ id: Date.now(), name, cal }); // prepend
+            
+            updateTodayEntry('calories', list);
+            document.getElementById('calorieForm').reset();
+            showToast('Food entry added!');
+        }
+
+        function deleteCalorie(id) {
+            const data = getTodayEntry();
+            let list = data.calories || [];
+            list = list.filter(item => item.id !== id);
+            updateTodayEntry('calories', list);
+            showToast('Food entry removed');
+        }
+
+        function renderCalorieList(list) {
+            const tbody = document.getElementById('calorieList');
+            const totalDisplay = document.getElementById('calTotalDisplay');
+            
+            if(list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="text-center py-12"><div class="flex flex-col items-center justify-center text-gray-300"><i class="bi bi-basket text-4xl mb-2"></i><p>No food logged today</p></div></td></tr>`;
+                totalDisplay.innerText = '0 kcal';
+                return;
+            }
+
+            let html = '';
+            let total = 0;
+            list.forEach(item => {
+                total += item.cal;
+                html += `
+                    <tr class="group">
+                        <td class="px-2 py-3 font-medium text-gray-800 border-b border-gray-50">${item.name}</td>
+                        <td class="px-2 py-3 text-right text-gray-600 border-b border-gray-50">${item.cal}</td>
+                        <td class="px-2 py-3 text-right border-b border-gray-50">
+                            <button onclick="deleteCalorie(${item.id})" class="text-gray-300 hover:text-red-500 transition p-1">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            totalDisplay.innerText = `${total} kcal`;
+        }
+
+        // --- Utilities ---
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastIcon').innerHTML = isError ? '<i class="bi bi-exclamation-circle-fill text-red-400 text-xl"></i>' : '<i class="bi bi-check-circle-fill text-emerald-400 text-xl"></i>';
+            document.getElementById('toastMsg').innerText = msg;
+            
+            toast.style.transform = 'translateY(0)';
+            
+            setTimeout(() => {
+                toast.style.transform = 'translateY(-150%)'; 
+            }, 3000);
+        }
+
+        // Initialize user session check
+        initApp();
+
+    </script>
+</body>
+</html>
